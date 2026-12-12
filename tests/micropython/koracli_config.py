@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# KoraCLI's configuration (user/koracli/config.py, step 6a) on the unix
+# KoraCLI's configuration (koracli/config.py, step 6a) on the unix
 # port: the default keys giving the bars KoraCLI always had, keys moved,
 # taken away and given text or a function, a mode's keys hidden, bad
 # settings reported and put back, the settings saved and read back, the

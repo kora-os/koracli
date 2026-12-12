@@ -1,4 +1,4 @@
-# BBC BASIC's graphics (KoraCLI step 5f, user/koracli/bbcgfx.py): BASIC
+# BBC BASIC's graphics (KoraCLI step 5f, koracli/bbcgfx.py): BASIC
 # V's MODE, GCOL, COLOUR, CLG, ORIGIN, PLOT, MOVE, DRAW, POINT, FILL, LINE,
 # CIRCLE, ELLIPSE, RECTANGLE and VDU on the unix port, where the canvas has
 # no screen: what they draw is looked at through the canvas's indexes, in

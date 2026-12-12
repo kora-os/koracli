@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# KoraCLI's Classic BASIC (user/koracli/classic.py, basic.py) on the unix
+# KoraCLI's Classic BASIC (koracli/classic.py, basic.py) on the unix
 # port: the program store, numbers as BASIC prints them, and type-in listings
 # whose output (in koracli_basic.py.exp) is what a C64 would print, with the
 # GW-BASIC additions; the errors, STOP and ESC with CONT, INPUT and GET.

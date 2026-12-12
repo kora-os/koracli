@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # The `kora` module: KoraOS from Python. Its C part is `_kora`
-# (user/micropython/modkora.c: the system, the console, running programs);
+# (port/modkora.c: the system, the console, running programs);
 # this adds what is better written in Python (KoraCLI step 1c):
 #
 #   run(cmd, *args, ...)      run a program, its output on the console: its

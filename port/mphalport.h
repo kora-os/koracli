@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
-// MicroPython's HAL on KoraOS (user/micropython/main.c): the standard streams
+// MicroPython's HAL on KoraOS (port/main.c): the standard streams
 // of the libc, and the console's modes.
 #pragma once
 

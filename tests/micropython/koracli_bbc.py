@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# KoraCLI's BBC BASIC (user/koracli/bbc.py, step 3b) on the unix port: the
+# KoraCLI's BBC BASIC (koracli/bbc.py, step 3b) on the unix port: the
 # program store (abbreviations written in full, keywords in capitals only),
 # numbers as a BBC prints them (@%, integers and reals), type-in listings
 # whose output (koracli_bbc.py.exp) is what BBC BASIC V would print, BBC's

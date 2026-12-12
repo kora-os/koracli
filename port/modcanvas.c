@@ -57,7 +57,7 @@
 #include "py/mperrno.h"
 #include "py/runtime.h"
 
-#include "../libscreen/palette.h"
+#include "libscreen/palette.h"
 
 #ifndef MICROPY_KORA_SCREEN
 #define MICROPY_KORA_SCREEN (0)

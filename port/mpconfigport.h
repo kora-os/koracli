@@ -130,5 +130,5 @@ typedef long mp_off_t;
 #define MP_STATE_PORT MP_STATE_VM
 
 // <alloca.h> is not ISO C, so the libc does not have it: the port's shim
-// (user/micropython/shims) maps alloca to the compiler's builtin.
+// (port/shims) maps alloca to the compiler's builtin.
 #include <alloca.h>

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# The F1 help panel (KoraCLI step 8c, user/koracli/helppanel.py) on the unix
+# The F1 help panel (KoraCLI step 8c, koracli/helppanel.py) on the unix
 # port, over stand-ins for kora.panel and kora.size: the panel's width for
 # a grid; help.txt's lines wrapped to it (words kept whole, continuations
 # indented, a word longer than the line cut); an entry as pages as tall as

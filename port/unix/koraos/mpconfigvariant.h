@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // The unix port of MicroPython with the language of KoraOS's port
-// (user/micropython/mpconfigport.h): the core features, big integers, double
+// (port/mpconfigport.h): the core features, big integers, double
 // floats with the approximate repr, Unicode strings. What a Python test runs
 // on the host (tests/run-micropython-tests.sh) then behaves as on KoraOS.
 // Keep the two in step.

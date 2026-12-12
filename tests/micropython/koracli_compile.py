@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Classic BASIC's lines compiled to Python (KoraCLI steps 8d1 and 8d2,
-# user/koracli/classic.py's Translator, basic.Runtime's run of line
+# koracli/classic.py's Translator, basic.Runtime's run of line
 # functions) on the unix port: every program here runs as closures and as
 # Python, and both must print the same. Covers the expressions (operators,
 # precedence, strings, numbers kept as they are, % and its overflow), LET,

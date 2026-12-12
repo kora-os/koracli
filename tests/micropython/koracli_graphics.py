@@ -1,4 +1,4 @@
-# Classic BASIC's graphics (KoraCLI step 5e, user/koracli/classicgfx.py):
+# Classic BASIC's graphics (KoraCLI step 5e, koracli/classicgfx.py):
 # GW-BASIC's SCREEN, PSET, PRESET, LINE, CIRCLE, PAINT, POINT, COLOR,
 # PALETTE and DRAW on the unix port, where the canvas has no screen: what
 # they draw is looked at through the canvas's indexes, in pictures of a

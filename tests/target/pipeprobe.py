@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # EL0 regression fixture for pipes between programs (KoraCLI step 8b2,
-# _kora.execute with a list of programs, user/micropython/modkora.c), run
+# _kora.execute with a list of programs, port/modkora.c), run
 # by the smoke test as `micropython sys:tests/pipeprobe.py`:
 #
 #   pipeprobe.py         echo | cat, captured; text fed to cat; three

@@ -1,16 +1,16 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Pipelines (KoraCLI steps 8b1 and 8b2) on the unix port: | in a command line
-# (user/koracli/bang.py: stages, where < and > may go, the mistakes, the
+# (koracli/bang.py: stages, where < and > may go, the mistakes, the
 # Python a ! line becomes, OS mode's stages); running them (kora._pipeline
-# in user/python/kora.py) over a stand-in for the programs: a program's
+# in python/kora.py) over a stand-in for the programs: a program's
 # output to a wrapper, objects from wrapper to wrapper, < file into a
 # filter, > and >> from a wrapper, x = !a | b, programs next to each other
 # run together (one _kora.execute), a wrapper's result as their text, &
 # with the programs at the end in the background, what is refused (a pipe
 # into a wrapper that does not read one, & ending with a wrapper), a
 # program that does not start named;
-# the filters (user/koracli/commands.py: grep, head, tail, sort, wc) over
+# the filters (koracli/commands.py: grep, head, tail, sort, wc) over
 # text and over objects.
 
 import os

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # The variables Python and Classic BASIC share (project_doc/koracli-spec.md
-# §7, user/koracli/classic.py) on the unix port: BASIC's writes in Python's
+# §7, koracli/classic.py) on the unix port: BASIC's writes in Python's
 # namespace under the spelling first written, Python's names read exactly
 # then without regard to case, collisions, Python's changes seen at the next
 # read, the type rules, arrays as lists, RUN clearing only BASIC's, FN's

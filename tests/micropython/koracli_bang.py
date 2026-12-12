@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# KoraCLI's `!` (user/koracli/bang.py) and kora's command helpers
-# (user/python/kora.py) on the unix port: the command line's words, quoting,
+# KoraCLI's `!` (koracli/bang.py) and kora's command helpers
+# (python/kora.py) on the unix port: the command line's words, quoting,
 # {expr}, redirection and suffixes; blocks with their ! lines translated; the
 # arguments a translated line gives at run time; wrappers.
 

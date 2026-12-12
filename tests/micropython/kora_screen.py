@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# The console's text read back (user/python/kora.py, KoraCLI step 6b):
+# The console's text read back (python/kora.py, KoraCLI step 6b):
 # kora.screen_line joins the rows text wrapped across, over a stand-in for
 # _kora.row; on the host there is no console, so row() and cursor() are None.
 import kora

@@ -1,7 +1,7 @@
 # MicroPython for KoraOS (project_doc/koracli-plan.md, step 0a): the core from
 # third_party/micropython (a pinned subset, see its PROVENANCE.md) and the port
-# in user/micropython, built into the static library koraos_micropython, which
-# the `micropython` program links (cmake/userfs.cmake).
+# in port, built into the static library koraos_micropython, which
+# the `micropython` program links (CMakeLists.txt).
 #
 # The sources are MicroPython's own list (py/py.cmake). The generated headers
 # follow py/mkrules.cmake's steps (qstrs, module definitions, root pointers),
@@ -17,20 +17,20 @@ set(MICROPY_TAG "v1.29.0")
 set(MICROPY_HASH "0fd6c573e")
 set(MICROPY_DATE_EPOCH 1787581954)
 # The main thread's stack, declared at link time (-z stack-size) and given to
-# MicroPython's stack check (user/micropython/main.c).
+# MicroPython's stack check (port/main.c).
 set(MICROPY_KORA_STACK_SIZE 65536)
 
-# Adds the library from its own directory (user/micropython/CMakeLists.txt),
+# Adds the library from its own directory (port/CMakeLists.txt),
 # where the per-configuration compiler flags are dropped, as for the libc: the
 # program is then the same in every build type.
 function(koraos_add_micropython SOURCE_ROOT)
-    add_subdirectory("${SOURCE_ROOT}/user/micropython" "${CMAKE_BINARY_DIR}/micropython")
+    add_subdirectory("${SOURCE_ROOT}/port" "${CMAKE_BINARY_DIR}/micropython")
 endfunction()
 
-# The library and its generated headers; called from user/micropython.
+# The library and its generated headers; called from port.
 function(koraos_micropython_library SOURCE_ROOT)
     set(MICROPY_DIR "${SOURCE_ROOT}/third_party/micropython")
-    set(MICROPY_PORT_DIR "${SOURCE_ROOT}/user/micropython")
+    set(MICROPY_PORT_DIR "${SOURCE_ROOT}/port")
     include("${MICROPY_DIR}/py/py.cmake")
 
     set(gen "${CMAKE_CURRENT_BINARY_DIR}/genhdr")
@@ -41,8 +41,8 @@ function(koraos_micropython_library SOURCE_ROOT)
         "${MICROPY_DIR}/shared/runtime/pyexec.c"
         "${MICROPY_DIR}/shared/runtime/gchelper_generic.c"
         "${MICROPY_DIR}/extmod/modtime.c" "${MICROPY_DIR}/extmod/modframebuf.c"
-        "${SOURCE_ROOT}/user/libconsole/keys.c"
-        "${SOURCE_ROOT}/user/libscreen/screen.c" "${SOURCE_ROOT}/user/libscreen/palette.c"
+        "${KORAOS_USER_DIR}/libconsole/keys.c"
+        "${KORAOS_USER_DIR}/libscreen/screen.c" "${KORAOS_USER_DIR}/libscreen/palette.c"
         "${MICROPY_PORT_DIR}/main.c" "${MICROPY_PORT_DIR}/hal.c" "${MICROPY_PORT_DIR}/file.c"
         "${MICROPY_PORT_DIR}/modos.c" "${MICROPY_PORT_DIR}/modkora.c"
         "${MICROPY_PORT_DIR}/modcanvas.c")
@@ -52,7 +52,7 @@ function(koraos_micropython_library SOURCE_ROOT)
     # the port's shims. Upstream code is left as it is, so its warnings are
     # not errors; MicroPython's own frames stay well under the 2 KB the user
     # programs are held to.
-    set(flags ${USER_COMPILE_FLAGS} -std=gnu11 -DNDEBUG
+    set(flags ${KORAOS_USER_COMPILE_FLAGS} -std=gnu11 -DNDEBUG
         -DMICROPY_KORA_STACK_SIZE=${MICROPY_KORA_STACK_SIZE}
         "-I${MICROPY_DIR}" "-I${MICROPY_PORT_DIR}" "-I${MICROPY_PORT_DIR}/shims"
         "-I${CMAKE_CURRENT_BINARY_DIR}")

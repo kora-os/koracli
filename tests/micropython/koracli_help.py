@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# KoraCLI's help (user/koracli/helptext.py and help.txt, step 6d) on the
+# KoraCLI's help (koracli/helptext.py and help.txt, step 6d) on the
 # unix port: every BASIC keyword and every Python name KoraCLI gives has an
 # entry; the lookups (any case, a.b, a line number before), the overview and
 # the topics; help(obj), plot?, BASIC's HELP in both dialects and the word

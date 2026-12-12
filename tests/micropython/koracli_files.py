@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Classic BASIC's files and line tools (user/koracli/classic.py, spec §12)
+# Classic BASIC's files and line tools (koracli/classic.py, spec §12)
 # on the unix port: SAVE and LOAD with the dialect's header as the file's
 # line 0, `.BAS` added, the file's mistakes, LOAD in a program (chaining);
 # RENUM with the lines named by GOTO, GOSUB, ON, THEN, ELSE, RESTORE and

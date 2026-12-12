@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# kora.Machine (user/python/kora.py, KoraCLI step 4b): the board and the map
+# kora.Machine (python/kora.py, KoraCLI step 4b): the board and the map
 # _kora.machine() gives, the region holding an address, and the map printed.
 # On the host there is no _kora: kora.machine is None, and a Machine is made
 # of what a Pi 3 and virt report.

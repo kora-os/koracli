@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# The runtime KoraCLI's BASIC dialects share (user/koracli/basic.py,
+# The runtime KoraCLI's BASIC dialects share (koracli/basic.py,
 # `basic.Runtime`) on the unix port, under a toy dialect of a few words:
 # what a dialect gives it (compiling a line, DATA, its error and break
 # messages, RENUM's references, the header's name) and what it does with

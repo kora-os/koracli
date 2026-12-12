@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# KoraCLI's editor and dispatcher (user/koracli) on the unix port: key events
+# KoraCLI's editor and dispatcher (koracli) on the unix port: key events
 # fed to the editor, what it draws and when a block runs, and where a block
-# goes. tests/run-micropython-tests.sh puts user/koracli on the module path.
+# goes. tests/run-micropython-tests.sh puts koracli on the module path.
 
 import dispatch
 import editor

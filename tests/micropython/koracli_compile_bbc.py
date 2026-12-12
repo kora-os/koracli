@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# BBC BASIC's lines compiled to Python (KoraCLI steps 8e1 and 8e2, user/koracli/bbc.py's
+# BBC BASIC's lines compiled to Python (KoraCLI steps 8e1 and 8e2, koracli/bbc.py's
 # Translator over basic.LineTranslator, procedure bodies run as line
 # functions) on the unix port: every program here runs as closures and as
 # Python, and both must print the same. Covers the expressions and their

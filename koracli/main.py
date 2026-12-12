@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# KoraCLI's Python side, which the console task (user/koracli.c) runs as
+# KoraCLI's Python side, which the console task (src/koracli.c) runs as
 # `micropython sys:koracli/main.py`. The editor and the shell are modules
 # here in sys:koracli, plain Python to read and change. If they fail (an
 # exception, a broken edit), MicroPython's own REPL takes over, so there is

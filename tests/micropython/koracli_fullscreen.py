@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# KoraCLI's full-screen editor (user/koracli/editor.py, step 6c) on the unix
+# KoraCLI's full-screen editor (koracli/editor.py, step 6c) on the unix
 # port, over a stand-in terminal: the xterm sequences the editor writes
 # acted on as the console's terminal does (user/libconsole/term.c: a glyph
 # past the last column wraps and marks the row, IL, EL, ED, CUP), its rows
