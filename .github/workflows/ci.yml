@@ -24,6 +24,8 @@ jobs:
         run: git clone --depth 1 https://github.com/kora-os/kernel.git build/kernel
       - name: Install the toolchain
         run: |
+          # The runner's Microsoft package source answers 403 now and then; nothing here needs it.
+          sudo rm -f /etc/apt/sources.list.d/microsoft-prod.*
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends clang lld llvm cmake
       - name: MicroPython unix port and Python tests
@@ -37,3 +39,9 @@ jobs:
           cmake --install build/aarch64 --prefix build/stage
           test -x build/stage/bin/koracli && test -x build/stage/bin/micropython
           test -f build/stage/koracli/main.py && test -f build/stage/python/kora.py
+  # The system with this change in kora's koracli submodule: the userfs, every
+  # kernel target, the QEMU smoke test and its profiles, the emulators.
+  system:
+    uses: kora-os/kora/.github/workflows/system.yml@main
+    with:
+      component: koracli
