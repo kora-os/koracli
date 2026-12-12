@@ -17,6 +17,7 @@ syscalls, consoles, screens, signals, the SDK.
   (`tests/run-micropython-tests.sh`, with `KORAOS_KERNEL`, default
   `../kernel`, for libscreen's palette code).
 - `tests/target`: the probes kora's smoke test runs on the target (`sys:tests`).
+- `tests/README.md` describes the tests.
 - `docs/koracli.md` is the user reference: every KoraCLI change updates it,
   with the differences between modes and dialects and the section status
   (planned or working). `project_doc/koracli-spec.md` and
@@ -95,3 +96,42 @@ syscalls, consoles, screens, signals, the SDK.
   in KoraCLI's namespace; `s:` is `sys:s`, assigned by init, shipped with a
   `README.TXT` only. The function keys are `config.keys`, F1 to F12. Every KoraCLI PR
   updates `docs/koracli.md` and the `koracli` category of `features.yaml`.
+
+## Machine access, the canvas and sound
+
+The kernel's side of these is in `kernel/AGENTS.md` (faults and
+`fault_handler`, `machine_info`, the palette surface, the synthesizer).
+
+- Python's `peek`, `poke` and `call` (`_kora`, `port/modkora.c`)
+  check addresses against the kernel's memory map (`machine_info`) and arm
+  its fault handler (`fault_handler`) around each access,
+  raising `kora.Fault`; `tests/target/memprobe.py` tests them. BASIC reaches
+  them through `basic.Runtime.machine` (a fault is a FAULT error, a
+  refused address the dialect's REFUSED error: ILLEGAL QUANTITY, or BBC
+  BASIC's `Bad address`), tested over a stand-in `_kora` in
+  `tests/micropython/koracli_memory.py`; BBC BASIC's indirection
+  operators, `DIM P% n`, CALL and USR are in `bbc.py` (`_indirect`).
+  GPIO is Python over `peek32`/`poke32` (`python/gpio.py`, the Pi 3's
+  and Pi 4's pulls apart; `kora.pin`), BASIC's `PIN` through
+  `basic.Runtime.pin`; tested by `tests/micropython/koracli_gpio.py` and
+  `tests/target/gpioprobe.py`.
+- The canvas's palette surface is `_canvas` (`port/modcanvas.c`)
+  over the kernel's `user/libscreen/palette.c` (VGA's palette, indexes to
+  pixels, flood fill), with MicroPython's `framebuf` drawing
+  the indexes; the unix port has both (`port/unix/koraos/canvas.c`), without the
+  screen. Tested by `tests/micropython/canvas_surface.py` and
+  `tests/target/canvasprobe.py`. The canvas itself is `python/canvas.py`
+  (`mode()`, `plot()` and the rest, in KoraCLI's namespace; tested by
+  `tests/micropython/canvas_draw.py` and the smoke step `koracli canvas`):
+  what it draws shows by itself (`_canvas`'s `damage`, and `canvas_poll`
+  from `hal.c`), and its keys go to KoraCLI's console (`screen_keys`, the
+  console's screen id from `CON_SIZE`). The shell calls `canvas.running()`
+  and `canvas.at_prompt()` around each command: at the prompt a key on the
+  canvas brings KoraCLI back. After changing `modcanvas.c`, touch
+  `port/unix/koraos/canvas.c`, which includes it: the unix port's QSTR scan
+  goes by that file's date.
+- Python's `sound()`, `rest()` and `quiet()` are `python/synth.py`
+  over `_kora` (the kernel's synthesizer) (`tests/micropython/synth_sound.py`,
+  `tests/target/soundprobe.py`), silent without a device. Both BASICs'
+  `SOUND` (BBC's `ADVAL`, Classic's `BEEP`) go through
+  `basic.Runtime.synth` (`tests/micropython/koracli_sound.py`).
