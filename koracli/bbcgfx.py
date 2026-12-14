@@ -713,9 +713,11 @@ class Graphics:
                     f.hline(cx + left, cy + y, right - left + 1, c)
                     continue
                 # The edges, each run reaching its neighbours' so that the
-                # outline has no gaps.
-                nl = min(spans[i - 1][1], spans[i + 1][1])
-                nr = max(spans[i - 1][2], spans[i + 1][2])
+                # outline has no gaps: on a slanted edge one neighbour is
+                # further in, and the run goes as far as that one (the one
+                # further out reaches this row by its own run).
+                nl = max(spans[i - 1][1], spans[i + 1][1])
+                nr = min(spans[i - 1][2], spans[i + 1][2])
                 l_end = max(left, nl - 1)
                 r_start = min(right, nr + 1)
                 if r_start <= l_end:
