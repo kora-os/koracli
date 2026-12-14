@@ -206,6 +206,49 @@ direct("MODE 1: GCOL 3, 3: MOVE 24, 999: MOVE 24, 1019: PLOT 181, 44, 999")  # m
 picture(13, 13)
 direct("CIRCLE 1, 2")
 
+
+def outline_check():
+    """A drawn outline as (pixels, pixels with fewer than two lit
+    neighbours, 8-connected pieces): a closed curve has no lonely pixels
+    and is one piece."""
+    s = canvas._surface
+    w, h = s.width, s.height
+    lit = set()
+    for y in range(h):
+        row = s.buffer[y * w:(y + 1) * w]
+        for x in range(w):
+            if row[x]:
+                lit.add((x, y))
+    around = [(dx, dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1) if dx or dy]
+    lonely = 0
+    for x, y in lit:
+        if sum((x + dx, y + dy) in lit for dx, dy in around) < 2:
+            lonely += 1
+    pieces = 0
+    seen = set()
+    for p in lit:
+        if p in seen:
+            continue
+        pieces += 1
+        todo = [p]
+        seen.add(p)
+        while todo:
+            x, y = todo.pop()
+            for dx, dy in around:
+                q = (x + dx, y + dy)
+                if q in lit and q not in seen:
+                    seen.add(q)
+                    todo.append(q)
+    return len(lit) > 0, lonely, pieces
+
+
+# A large outline at any angle is a closed curve: no dotted edges, no
+# strokes standing apart (koracli#4).
+for degrees in (0, 15, 30, 45, 60, 75, 90, 120, 150, 165):
+    b.execute("MODE 1: ELLIPSE 640, 512, 400, 150, RAD(%d)" % degrees)
+    print()
+    print("ELLIPSE at", degrees, outline_check())
+
 # --- Blocks ---------------------------------------------------------------------------
 print("== RECTANGLE TO")
 direct("MODE 1: GCOL 1: LINE 0, 1023, 12, 1011: GCOL 2: POINT 12, 1023")
