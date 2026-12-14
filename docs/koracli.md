@@ -27,19 +27,7 @@ Back, F3 PY, F4 BAS, F5 to F8 for the program, and any you set up: see
 [Startup and configuration](#startup-and-configuration)). Meta+M
 switches between it and other programs' screens.
 
-```
-┌──────────────────────────────────────────────────────────────┐
-│ KoraCLI                                                      │  top bar
-├──────────────────────────────────────────────────────────────┤
-│ >>> msg = "hello world"                                      │
-│ >>> 10 PRINT msg$                                            │  text
-│ >>> %RUN                                                     │
-│ hello world                                                  │
-│ >>> _                                                        │
-├──────────────────────────────────────────────────────────────┤
-│ PY | F1 Help  F2 OS  F3 PY  F4 BAS  F5 Run  F6 Save  F7 Load │  bottom bar
-└──────────────────────────────────────────────────────────────┘
-```
+![KoraCLI's screen: a line of Python, a line of BASIC run with %RUN, and an OS command](images/koracli.png)
 
 - The **top bar** shows the title.
 - The **bottom bar** shows the current mode on the left (`PY`, `BAS` or
