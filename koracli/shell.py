@@ -44,7 +44,7 @@ DIALECTS = {"Classic": "classic", "BBC": "bbc"}  # the dialect's module
 MACHINE_NAMES = ("peek", "peek16", "peek32", "peek64", "poke", "poke16", "poke32", "poke64",
                  "call", "pin", "IN", "OUT", "UP", "DOWN")
 CANVAS_NAMES = ("mode", "cls", "colour", "color", "plot", "point", "line", "rect", "circle",
-                "ellipse", "fill", "text", "set_palette", "palette", "show", "autoshow", "mouse")
+                "ellipse", "fill", "text", "set_palette", "palette", "show", "autoshow", "frame", "mouse")
 SOUND_NAMES = ("sound", "rest", "quiet")
 
 # The overview F1 shows, and the help on each word, are help.txt's

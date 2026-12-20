@@ -34,6 +34,10 @@
 //                                   None when nothing was
 //   s.autoshow([on])                whether what is drawn shows by itself,
 //                                   at most 50 times a second (on at first)
+//   frame([s])                      what was drawn on s shown, and the
+//                                   display's next frame waited for
+//   frame_end([s])                  no more frames: s shows by itself as
+//                                   before
 //
 // On KoraOS the surface also shows on a screen of its own size, which the
 // screen manager scales to the display (libscreen/screen.h):
@@ -50,11 +54,14 @@
 //
 // What is drawn shows by itself when the program draws again 20 ms or more
 // after the last time it showed, or while the VM runs or waits (hal.c calls
-// canvas_poll), so a program need not call flush() or show().
+// canvas_poll), so a program need not call flush() or show(). One that waits
+// for frames shows a whole picture at each frame(): between two, what it draws
+// shows by itself only when it takes long (CANVAS_HELD_US) or waits for input.
 #include <string.h>
 #include <time.h>
 
 #include "py/mperrno.h"
+#include "py/mphal.h"
 #include "py/runtime.h"
 
 #include "libscreen/palette.h"
@@ -65,11 +72,20 @@
 
 #if MICROPY_KORA_SCREEN
 #include "libscreen/screen.h"
+
+bool kora_frame_watch(void);  // hal.c
+void kora_frame_wait(void);
+void kora_frame_end(void);
 #endif
 
 // What is drawn shows by itself at most this often (autoshow), in µs: 50
 // times a second.
 #define CANVAS_FRAME_US 20000
+// And between a program's frame() calls when its picture takes this long: it
+// is drawing something slow, or waits for frames no more.
+#define CANVAS_HELD_US 250000
+// A frame where the display has none (the host): 60 a second.
+#define CANVAS_NO_FRAME_US 16667
 
 // The sizes a surface may have: a screen's (libscreen/screen.h).
 #define CANVAS_MIN_SIZE 8
@@ -90,6 +106,7 @@ typedef struct {
     bool dirty;
     unsigned dirty_x0, dirty_y0, dirty_x1, dirty_y1;
     bool autoshow;
+    bool held;  // shown at frame()
 #if MICROPY_KORA_SCREEN
     screen_t *screen;
     clock_t shown_at;
@@ -129,6 +146,7 @@ static mp_obj_t surface_make_new(const mp_obj_type_t *type, size_t n_args, size_
     s->height = (unsigned)height;
     s->dirty = false;
     s->autoshow = true;
+    s->held = false;
 #if MICROPY_KORA_SCREEN
     s->screen = NULL;
     s->shown_at = 0;
@@ -347,7 +365,7 @@ static bool flush_surface(canvas_surface_t *s, unsigned *r) {
 // Whether it is time to show what was drawn (autoshow).
 static bool due(canvas_surface_t *s) {
     return s->dirty && s->autoshow && s->screen != NULL &&
-           clock() - s->shown_at >= CANVAS_FRAME_US;
+           clock() - s->shown_at >= (s->held ? CANVAS_HELD_US : CANVAS_FRAME_US);
 }
 #endif
 
@@ -400,6 +418,7 @@ static mp_obj_t surface_autoshow(size_t n_args, const mp_obj_t *args) {
         return mp_obj_new_bool(s->autoshow);
     }
     s->autoshow = mp_obj_is_true(args[1]);
+    s->held = false;
     return mp_const_none;
 }
 static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(surface_autoshow_obj, 1, 2, surface_autoshow);
@@ -426,6 +445,18 @@ void canvas_poll(void) {
     for (int i = 0; i < CANVAS_OPEN_MAX; i++) {
         canvas_surface_t *s = open_surfaces[i];
         if (s != NULL && due(s)) {
+            flush_surface(s, r);
+        }
+    }
+}
+
+// The program is about to wait for input, however long: all that was drawn
+// shows, due or not.
+void canvas_idle(void) {
+    unsigned r[4];
+    for (int i = 0; i < CANVAS_OPEN_MAX; i++) {
+        canvas_surface_t *s = open_surfaces[i];
+        if (s != NULL && s->autoshow) {
             flush_surface(s, r);
         }
     }
@@ -590,9 +621,69 @@ static MP_DEFINE_CONST_OBJ_TYPE(
     locals_dict, &surface_locals
     );
 
+static canvas_surface_t *optional_surface(size_t n_args, const mp_obj_t *args) {
+    if (n_args == 0 || args[0] == mp_const_none) {
+        return NULL;
+    }
+    if (!mp_obj_is_type(args[0], &canvas_type_surface)) {
+        mp_raise_TypeError(MP_ERROR_TEXT("not a Surface"));
+    }
+    return MP_OBJ_TO_PTR(args[0]);
+}
+
+// Where the display has no frames: to the next of 60 a second by the clock.
+static void frame_by_clock(void) {
+    mp_uint_t left = CANVAS_NO_FRAME_US - mp_hal_ticks_us() % CANVAS_NO_FRAME_US;
+    mp_hal_delay_ms((left + 999) / 1000);
+}
+
+// frame([s]): what was drawn on s shown, and the next frame waited for. A
+// frame that begins while it is shown is the next one: a picture ready in time
+// is not late for being copied.
+static mp_obj_t canvas_frame(size_t n_args, const mp_obj_t *args) {
+    canvas_surface_t *s = optional_surface(n_args, args);
+    unsigned r[4];
+#if MICROPY_KORA_SCREEN
+    bool frames = kora_frame_watch();
+#endif
+    if (s != NULL) {
+        s->held = true;
+        flush_surface(s, r);
+    }
+#if MICROPY_KORA_SCREEN
+    if (frames) {
+        kora_frame_wait();
+    } else {
+        frame_by_clock();
+    }
+    if (s != NULL) {
+        s->shown_at = clock();  // the next picture's time starts here
+    }
+#else
+    frame_by_clock();
+#endif
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(canvas_frame_obj, 0, 1, canvas_frame);
+
+// frame_end([s])
+static mp_obj_t canvas_frame_end(size_t n_args, const mp_obj_t *args) {
+    canvas_surface_t *s = optional_surface(n_args, args);
+    if (s != NULL) {
+        s->held = false;
+    }
+#if MICROPY_KORA_SCREEN
+    kora_frame_end();
+#endif
+    return mp_const_none;
+}
+static MP_DEFINE_CONST_FUN_OBJ_VAR_BETWEEN(canvas_frame_end_obj, 0, 1, canvas_frame_end);
+
 static const mp_rom_map_elem_t canvas_globals_table[] = {
     { MP_ROM_QSTR(MP_QSTR___name__), MP_ROM_QSTR(MP_QSTR__canvas) },
     { MP_ROM_QSTR(MP_QSTR_Surface), MP_ROM_PTR(&canvas_type_surface) },
+    { MP_ROM_QSTR(MP_QSTR_frame), MP_ROM_PTR(&canvas_frame_obj) },
+    { MP_ROM_QSTR(MP_QSTR_frame_end), MP_ROM_PTR(&canvas_frame_end_obj) },
 };
 static MP_DEFINE_CONST_DICT(canvas_globals, canvas_globals_table);
 

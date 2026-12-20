@@ -1062,6 +1062,17 @@ shown once).
 
 Phase 8 is done.
 
+## After the phases
+
+- [x] **Waiting for a frame** (kora's roadmap, step 13.2c). `frame()` in
+  Python, `WAIT` in both BASICs (Classic keeps the C64's `WAIT a, mask`; BBC
+  BASIC has `WAIT n` too): what was drawn is shown and the display's next
+  frame waited for, on a signal of `display_frames` (`_canvas.frame`,
+  `modcanvas.c` and `hal.c`). Between two waits what is drawn shows by itself
+  only after a quarter of a second or before a wait for input, so pictures
+  are seen whole without `autoshow(False)`. Tested by `canvas_draw.py`, both
+  BASICs' graphics tests and the smoke step `koracli frames`.
+
 ## Working rules
 
 - One PR per step, with its tests. Each PR updates `docs/koracli.md`,

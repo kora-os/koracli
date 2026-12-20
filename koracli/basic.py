@@ -1146,6 +1146,12 @@ class Runtime:
         while not (self.machine("peek", addr) ^ xor) & mask:
             pass
 
+    def wait_frame(self):
+        """WAIT with nothing after it: the canvas's picture shown, if there
+        is one, and the display's next frame waited for (ESC stops it)."""
+        import canvas
+        canvas.frame()
+
     # DATA.
 
     def _collect(self):

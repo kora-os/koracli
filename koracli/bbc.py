@@ -96,7 +96,7 @@ STATEMENTS = (
     "SWAP", "UNTIL", "WHEN", "WHILE", "DEF", "ENDPROC", "ERROR", "LOCAL", "REPORT",
     "OSCLI", "SAVE", "LOAD", "CHAIN", "RENUMBER", "AUTO", "LISTO", "CALL", "SYS", "PIN", "HELP",
     "MODE", "GCOL", "COLOUR", "CLG", "ORIGIN", "PLOT", "MOVE", "DRAW", "POINT", "FILL", "LINE",
-    "CIRCLE", "ELLIPSE", "RECTANGLE", "VDU", "SOUND",
+    "CIRCLE", "ELLIPSE", "RECTANGLE", "VDU", "SOUND", "WAIT",
 )
 # Star commands' BBC names (any case) and KoraOS's command for each; `*.`
 # is *CAT, as on a BBC. Other names run as they are typed.
@@ -148,7 +148,7 @@ ABBREVIATIONS = {
     "STOP": "STO", "STR$": "STR", "STRING$": "STRI", "TAN": "T", "THEN": "TH",
     "TIME": "TI", "TRACE": "TR", "TRUE": "TRU", "UNTIL": "U", "USR": "US", "VDU": "V",
     "VPOS": "VP",
-    "WIDTH": "W",
+    "WAIT": "WA", "WIDTH": "W",
 }
 
 # Errors: BBC BASIC V's messages and numbers (ERR).
@@ -1546,6 +1546,16 @@ class Compiler:
             return
         c, a, p, d = self.nums(4)
         out.append(lambda: _sound(rt, c(), a(), p(), d()))
+
+    def s_WAIT(self, out, kinds, in_then):
+        # WAIT: the next frame, as BASIC V's; WAIT n: n hundredths of a
+        # second, as BBC BASIC for Windows has it.
+        rt = self.rt
+        if self.at_end(in_then):
+            out.append(rt.wait_frame)
+            return
+        n = self.nums(1)[0]
+        out.append(lambda: rt.pause(n()))
 
     # Graphics (step 5f): each statement as BBC BASIC makes it VDU codes,
     # through the VDU driver (bbcgfx.py).
@@ -3958,6 +3968,11 @@ class Interpreter(basic.Runtime):
             if sleep_ms is None or (end is not None and ticks_ms() >= end):
                 return ""
             sleep_ms(10)
+
+    def pause(self, cs):
+        """WAIT n: `cs` hundredths of a second (ESC stops it)."""
+        if cs > 0 and sleep_ms is not None:
+            sleep_ms(10 * cs)
 
     # Time and chance.
 

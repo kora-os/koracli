@@ -3,7 +3,8 @@
 // MicroPython's HAL on KoraOS (py/mphal.h): the standard streams, the console's
 // modes, ticks and delays, the break, and how much the GC heap may grow.
 // It also shows what was drawn on the canvas when it is due (canvas_poll,
-// modcanvas.c), while the VM runs, sleeps and waits for input.
+// modcanvas.c), while the VM runs, sleeps and waits for input, and waits for
+// the display's frames (kora_frame_watch, kora_frame_wait).
 //
 // The break (Ctrl+C, SIG_BREAK) is the program's to handle (main.c allocates
 // it). While Python runs, the VM looks for one at most every 10 ms
@@ -32,8 +33,11 @@
 
 #if MICROPY_KORA_SCREEN
 void canvas_poll(void);
+void canvas_idle(void);
 #else
 static inline void canvas_poll(void) {
+}
+static inline void canvas_idle(void) {
 }
 #endif
 
@@ -136,7 +140,7 @@ static int input_wait(bool wait, bool output) {
         if (!wait) {
             return break_due() ? -1 : -3;
         }
-        canvas_poll();  // what was drawn shows before the wait
+        canvas_idle();  // what was drawn shows before the wait
         unsigned jobs = kora_jobs_mask();
         unsigned got = sig_wait(SIG_MASK(in.reply_bit) | SIG_MASK(SIG_BREAK) | jobs);
         if (got & jobs) {
@@ -365,6 +369,53 @@ void mp_hal_delay_us(mp_uint_t us) {
     }
     clock_t end = clock() + (clock_t)us;
     while (clock() < end) {
+    }
+}
+
+// The signal the display sets at every frame, while a program waits for frames
+// (modcanvas.c's frame()); -1 for none.
+static int frame_bit = -1;
+
+// Frames are watched from now on, and one that has begun already does not
+// count. False when none come: no display, or no signal left.
+bool kora_frame_watch(void) {
+    if (frame_bit < 0) {
+        struct display_state display;
+        if (display_state(&display) != 0 || display.source == DISPLAY_FRAMES_NONE) {
+            return false;
+        }
+        int bit = sig_alloc(-1);
+        if (bit < 0) {
+            return false;
+        }
+        if (display_frames(bit) != 0) {
+            sig_free(bit);
+            return false;
+        }
+        frame_bit = bit;
+    }
+    sig_set(0, SIG_MASK(frame_bit));
+    return true;
+}
+
+// Wait for a frame to begin, if none has since kora_frame_watch(). What was
+// printed shows, background jobs are served, and a break raises
+// KeyboardInterrupt, as in a sleep.
+void kora_frame_wait(void) {
+    fflush(stdout);
+    kora_jobs_release();
+    kora_jobs_poll();
+    if (sig_wait(SIG_MASK(frame_bit) | SIG_MASK(SIG_BREAK)) & SIG_MASK(SIG_BREAK)) {
+        mp_sched_keyboard_interrupt();
+    }
+    mp_handle_pending(MP_HANDLE_PENDING_CALLBACKS_AND_EXCEPTIONS);
+}
+
+void kora_frame_end(void) {
+    if (frame_bit >= 0) {
+        display_frames(-1);
+        sig_free(frame_bit);
+        frame_bit = -1;
     }
 }
 

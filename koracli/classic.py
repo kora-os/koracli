@@ -4,6 +4,7 @@
 # Commodore 64 BASIC V2's statements, look and messages (READY., ?SYNTAX
 # ERROR IN 10, numbers to 9 digits), with the common GW-BASIC and MSX
 # additions (ELSE, WHILE/WEND, ' comments, INKEY$, &H, STRING$, SWAP, MOD).
+# WAIT alone waits for the display's next frame (the canvas's frame()).
 # PEEK, POKE, WAIT, USR and SYS with an address reach real memory and run
 # machine code (phase 4), through the runtime's `machine`; PIN reaches the
 # GPIO (step 4e), through the runtime's `pin`. The graphics are GW-BASIC's
@@ -1198,6 +1199,11 @@ class Compiler:
         out.append(poke)
 
     def s_WAIT(self, out, kinds, in_then):
+        # WAIT address, mask[, xor] is the C64's; WAIT alone the next frame.
+        rt = self.rt
+        if self.at_end(in_then):
+            out.append(rt.wait_frame)
+            return
         addr = self.num()
         self.expect_op(",")
         mask = self.num()
@@ -1205,7 +1211,6 @@ class Compiler:
         if self.is_op(","):
             self.pos += 1
             xor = self.num()
-        rt = self.rt
 
         def wait():
             rt.wait(to_address(addr()), _byte(mask()), _byte(xor()) if xor is not None else 0)
