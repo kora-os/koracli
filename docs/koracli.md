@@ -571,7 +571,7 @@ Statements:
 | Data | `DATA`, `READ`, `RESTORE [line]` |
 | Python | `SYS "name", args` (see Calling Python from BASIC) |
 | Memory and GPIO | `POKE a, v`, `WAIT a, mask[, xor]`, `SYS a[, args]`, `PIN n = v`, `PIN n OUT`, `PIN n IN [UP \| DOWN]` (see Machine access) |
-| Graphics | `SCREEN`, `PSET`, `PRESET`, `LINE`, `CIRCLE`, `PAINT`, `DRAW`, `COLOR`, `PALETTE`, `CLS [n]` (see Graphics in Classic BASIC) |
+| Graphics | `SCREEN`, `PSET`, `PRESET`, `LINE`, `CIRCLE`, `PAINT`, `DRAW`, `COLOR`, `PALETTE`, `CLS [n]` (see Graphics in Classic BASIC); `WAIT`, the next frame (see Animation) |
 | Others | `REM` or `'`, `RANDOMIZE [n]` |
 
 Functions: `ABS`, `ATN`, `COS`, `EXP`, `INT`, `LOG`, `RND`, `SGN`, `SIN`,
@@ -639,6 +639,7 @@ Statements:
 | OS commands | `*command` as a line's first statement (`*CAT`), `OSCLI "command"` for one built as a string |
 | Memory and Python | `?a`, `!a`, `\|a` and `$a` read and assigned, `CALL a`, `PIN n = v`, `PIN n OUT`, `PIN n IN [UP \| DOWN]`, `SYS "name", args` (see Machine access and Calling Python from BASIC) |
 | Graphics | `MODE`, `GCOL`, `COLOUR`, `CLG`, `ORIGIN`, `PLOT`, `MOVE`, `DRAW`, `POINT`, `FILL`, `LINE`, `CIRCLE`, `ELLIPSE`, `RECTANGLE`, `VDU` (see Graphics in BBC BASIC) |
+| Time | `WAIT` (the next frame, see Animation), `WAIT n` (`n` hundredths of a second) |
 | Others | `REM` |
 
 Commands: `SAVE "name"`, `LOAD "name"` and `CHAIN "name"` (load, then
@@ -1003,7 +1004,7 @@ Fault: undefined instruction, pc 0x41a2c010
 |---|---|
 | `PEEK(a)` | The byte at `a` |
 | `POKE a, v` | Writes the byte `v`, 0 to 255 |
-| `WAIT a, mask[, xor]` | Waits until the byte at `a`, XOR `xor`, has a bit of `mask` set: `WAIT a, 1` for bit 0 to be set, `WAIT a, 1, 1` for it to be clear. ESC stops it |
+| `WAIT a, mask[, xor]` | (`WAIT` alone waits for a frame: see Animation.) Waits until the byte at `a`, XOR `xor`, has a bit of `mask` set: `WAIT a, 1` for bit 0 to be set, `WAIT a, 1, 1` for it to be clear. ESC stops it |
 | `USR(a[, args])` | Runs the machine code at `a`, with up to eight arguments in x0 to x7, and gives back x0 (signed) |
 | `SYS a[, args]` | The same, x0 dropped |
 
@@ -1390,6 +1391,8 @@ BASIC's `GCOL` actions plot that way, each pixel once.
 `s.show(x, y, w, h)` shows a rectangle only, and `s.resize(w, h)` gives the
 surface and its screen a new size (new indexes: a new `framebuf` for
 them). A surface's size is from 8x8 to 4096x2160, as a screen's.
+`_canvas.frame(s)` shows what `s.damage(x, y, w, h)` marked and waits for the
+display's next frame; `_canvas.frame()` only waits.
 
 The screen is in front from `open()`. A surface's own screen keeps its
 keys: Meta+M goes back to KoraCLI, and Ctrl+C there stops the program. The
@@ -1421,6 +1424,7 @@ commands. These functions are in KoraCLI's Python namespace (and in the
 | `set_palette(i, r, g, b)`, `set_palette()` | Colour `i` redefined, everywhere it is drawn; VGA's palette back |
 | `palette(i)` | Colour `i`, (r, g, b) |
 | `show()`, `autoshow(False)` | Shows what was drawn now; stops it showing by itself |
+| `frame()` | Shows what was drawn and waits for the display's next frame (Animation, below) |
 | `mouse()` | The mouse on the canvas, (x, y, buttons), or None |
 | `canvas.size()`, `canvas.close()` | Its size, or None; closes it |
 
@@ -1439,8 +1443,8 @@ set_palette(4, 255, 128, 0)       # the disc turns orange
 
 **What shows.** What is drawn shows by itself, at most 50 times a second,
 while the program runs, sleeps or waits for a key. A program that draws a
-whole frame at a time calls `autoshow(False)` and then `show()` after each
-frame.
+whole picture at a time waits for a frame after each (below), or calls
+`autoshow(False)` and then `show()` after each.
 
 **The front.** A command that draws brings the canvas to front, and it
 stays there after the command, showing the picture. The next key brings
@@ -1455,6 +1459,68 @@ on KoraCLI's screen, behind it). A script run from KoraCLI (`!micropython
 file.py`) that uses the `canvas` module sends its canvas's keys to
 KoraCLI's console too, as if typed there; its canvas closes when the
 script ends, and KoraCLI comes back then.
+
+### Animation
+
+*Works (roadmap step 13.2c), in Python and both BASICs.*
+
+The display shows a new picture some 60 times a second: a frame. A program
+that draws one picture for each moves smoothly, at the same speed whatever
+else it does, and never shows a picture half drawn or torn:
+
+| | |
+|---|---|
+| Python | `frame()` |
+| Classic BASIC | `WAIT` |
+| BBC BASIC | `WAIT` |
+
+Each shows what was drawn and waits for the next frame to begin. Draw the
+whole picture between two, clearing included:
+
+```python
+mode()
+for x in range(320):
+    cls()
+    circle(x, 100, 20, 4, fill=True)
+    frame()
+```
+
+```basic
+10 SCREEN 13
+20 FOR X = 0 TO 319
+30 CLS 1: CIRCLE (X, 100), 20, 4: PAINT (X, 100), 4
+40 WAIT
+50 NEXT
+```
+
+```basic
+10 MODE 1
+20 FOR X% = 0 TO 1279 STEP 4
+30 CLG: GCOL 1: CIRCLE FILL X%, 512, 80
+40 WAIT
+50 NEXT
+```
+
+- **What shows meanwhile:** from the first wait to the end of the command,
+  pictures show at each wait and not by themselves in between. Two cases
+  still show what is there: a picture that takes over a quarter of a
+  second, and waiting for input (`input()`, `INPUT`). `autoshow(True)` goes
+  back to showing by itself at once.
+- **A slow picture:** one that is not ready in time is shown a frame later,
+  so a program that draws for longer than a frame runs at half the speed, or
+  less. Clear and draw only what moves, or time the movement by the clock
+  (`time.ticks_ms()`, `TI`, `TIME`).
+- **How many a second** depends on the display: 60 in QEMU, on a Pi the
+  rate of the mode the screen is in.
+- **Without a canvas** it only waits, which paces a program that prints.
+- ESC and Ctrl+C stop the wait.
+
+**Differences:** Classic BASIC's `WAIT a, mask` is still the C64's, and waits
+for a byte in memory (see Machine access). BBC BASIC's `WAIT n` waits `n`
+hundredths of a second, as in BBC BASIC for Windows, and is no wait at all
+for 0 or less; a BBC Micro's `*FX 19` is not there, use `WAIT`. `WAIT` is
+now a keyword in BBC BASIC, so a program's `WAIT = 1` is an error (`WAITS`
+works).
 
 ### Graphics in Classic BASIC
 

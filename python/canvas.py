@@ -26,6 +26,8 @@
 #   palette(i)                    colour i, (r, g, b)
 #   show()                        what was drawn, shown now
 #   autoshow([on])                whether it shows by itself (on at first)
+#   frame()                       what was drawn, shown, and the display's
+#                                 next frame waited for: an animation's pace
 #   size()                        (width, height), or None before mode()
 #   mouse()                       the mouse on the canvas, (x, y, buttons),
 #                                 or None before it has moved there
@@ -34,7 +36,9 @@
 # (0, 0) is the top left. Drawing before mode() opens a 320x200 canvas.
 # What is drawn shows by itself, at most 50 times a second (_canvas does it,
 # also while Python runs or waits); with autoshow(False) it shows at show(),
-# a whole frame at a time.
+# a whole frame at a time. A program that waits for frames (frame(), the
+# BASICs' WAIT) shows its pictures there, whole; between two calls nothing
+# shows by itself, unless it takes a quarter of a second or waits for input.
 #
 # Keys typed on the canvas go to the console it was opened from (KoraCLI's),
 # so ESC, Ctrl+C, input() and BASIC's GET and INKEY$ work while it is in
@@ -226,6 +230,10 @@ def show():
         _surface.flush()
 
 
+def frame():
+    _canvas.frame(_surface)
+
+
 def autoshow(on=None):
     _ready()
     if on is None:
@@ -274,6 +282,7 @@ def at_prompt():
     KoraCLI back."""
     global _prompt
     _prompt = True
+    _canvas.frame_end(_surface)
     if _surface is not None:
         _surface.flush()
         _keys()

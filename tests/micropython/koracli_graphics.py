@@ -203,5 +203,18 @@ b.enter("10pset(1,1),2:circle(5,5),3:line-(9,9),4,bf:drawq$")  # crunched, small
 direct("LIST 10")
 canvas.plot(0, 0, 9)  # Python's drawing: the same canvas
 direct("PRINT POINT(0, 0)")
+
+# WAIT alone: what was drawn shown, and the next frame (WAIT a, mask is the
+# C64's, koracli_memory.py).
+print("== WAIT")
+direct("PSET (5, 5), 3: WAIT: PRINT POINT(5, 5)")
+print(canvas._surface.flush())
+direct("FOR I = 1 TO 3: WAIT: NEXT: PRINT I")
+direct('IF 0 THEN WAIT ELSE PRINT "ELSE"')
+direct('IF 1 THEN WAIT ELSE PRINT "ELSE"')
+direct("WAITS = 3: PRINT WAITS")
+direct("WAIT 5")
 direct("SCREEN 0")
+print(canvas.size())
+direct("WAIT")
 print(canvas.size())

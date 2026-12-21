@@ -3,6 +3,7 @@
 # drawn (shown by itself on KoraOS). The unix port has no screen, so the
 # canvas is looked at through its indexes, and what is due to be shown
 # through _surface.flush().
+import _canvas
 import canvas
 
 
@@ -103,6 +104,19 @@ canvas.show()
 print(drawn())
 canvas.autoshow(True)
 
+# Frames: frame() shows what was drawn and waits (a 60th of a second here;
+# the smoke test times it on the display), with autoshow off too.
+canvas.plot(4, 4)
+canvas.frame()
+print(drawn())
+canvas.autoshow(False)
+canvas.plot(5, 5)
+canvas.frame()
+print(drawn())
+canvas.autoshow(True)
+error(_canvas.frame, 1)
+_canvas.frame()  # no surface: the wait only
+
 # Refused colours and arguments.
 error(canvas.plot, 0, 0, 256)
 error(canvas.colour, -1)
@@ -123,3 +137,5 @@ print(canvas._prompt)
 
 canvas.close()
 print(canvas.size(), canvas.point(0, 0))
+canvas.frame()  # opens none
+print(canvas.size())

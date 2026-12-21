@@ -713,6 +713,34 @@ Syntax error
         15-1
 
 15
+== WAIT
+> GCOL 3: POINT 0, 0: WAIT: PRINT POINT(0, 0)
+         3
+
+None
+> FOR I% = 1 TO 3: WAIT: NEXT: PRINT I%
+         4
+
+> WAIT 2: WAIT 0: WAIT -100: PRINT 1
+         1
+
+> IF FALSE THEN WAIT ELSE PRINT "ELSE"
+ELSE
+
+> IF TRUE THEN WAIT ELSE PRINT "ELSE"
+
+> WAITS = 3: PRINT WAITS
+         3
+
+> WAIT "A"
+Type mismatch
+
+> LIST
+   10 WAIT:WAIT5:WAITA%*2
+
 > MODE 7
 ^[[39;49m^[[2J^[[H
+None
+> WAIT
+
 None

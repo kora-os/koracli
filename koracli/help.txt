@@ -45,10 +45,11 @@ one; graphics, sound, machine, editor and settings are topics of their own.
 Graphics: one canvas, 320x200 at first, for Python and both BASICs.
 Python   mode() colour() plot() line() rect() circle() ellipse() fill()
          text() point() cls() set_palette() palette() show() autoshow()
-         mouse()
+         frame() mouse()
 Classic  SCREEN COLOR PSET PRESET LINE CIRCLE PAINT DRAW PALETTE POINT CLS
+         WAIT
 BBC      MODE GCOL COLOUR CLG ORIGIN MOVE DRAW PLOT POINT LINE CIRCLE
-         ELLIPSE RECTANGLE FILL VDU
+         ELLIPSE RECTANGLE FILL VDU WAIT
 
 Python and Classic BASIC count pixels from the top left; BBC BASIC
 graphics units from the bottom left, 1280 across. The canvas comes to
@@ -334,7 +335,8 @@ Python   show()   autoshow(False)   canvas.size()   canvas.close()
 
 What is drawn shows by itself, 50 times a second at most; autoshow(False)
 stops that, and show() shows what was drawn. canvas.size() is the
-canvas's size (or None), canvas.close() closes it.
+canvas's size (or None), canvas.close() closes it. frame() shows a whole
+picture and waits for the next frame.
 
 @ mouse
 Python   mouse()
@@ -401,10 +403,16 @@ BBC      CALL a   USR a   (A% to H% in x0 to x7)   SYS "name", args
 Runs machine code with up to eight arguments in x0 to x7; call and USR
 give back x0. SYS "name" calls a Python function (or an OS command).
 
-@ wait
-Classic  WAIT a, mask[, xor]
+@ wait frame
+Python   frame()
+Classic  WAIT   WAIT a, mask[, xor]
+BBC      WAIT   WAIT t
 
-Waits until the byte at a, XOR xor, has a bit of mask set. ESC stops it.
+frame() and WAIT alone show what was drawn and wait for the display's next
+frame: draw one picture between two, and it moves smoothly, never half
+drawn. BBC BASIC's WAIT t waits t hundredths of a second. Classic BASIC's
+WAIT a, mask waits until the byte at a, XOR xor, has a bit of mask set.
+ESC stops each.
 
 @ dim
 Classic  DIM a(10, 5)

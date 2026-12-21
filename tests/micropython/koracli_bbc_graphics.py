@@ -315,5 +315,22 @@ direct("PRINT POINT(0, 1023)")
 canvas.mode(160, 100)  # Python's own canvas: 1280 across, 800 up, 256 colours
 direct("GCOL 200: PLOT 69, 1279, 799: PRINT POINT(1279, 799); POINT(1279, 800)")
 print(canvas.point(159, 0))
+
+# WAIT: what was drawn shown, and the next frame; WAIT n: hundredths of a
+# second.
+print("== WAIT")
+direct("GCOL 3: POINT 0, 0: WAIT: PRINT POINT(0, 0)")
+print(canvas._surface.flush())
+direct("FOR I% = 1 TO 3: WAIT: NEXT: PRINT I%")
+direct("WAIT 2: WAIT 0: WAIT -100: PRINT 1")
+direct('IF FALSE THEN WAIT ELSE PRINT "ELSE"')
+direct('IF TRUE THEN WAIT ELSE PRINT "ELSE"')
+direct("WAITS = 3: PRINT WAITS")
+direct('WAIT "A"')
+b.execute("NEW")
+b.enter("10WA.:WAIT5:WAITA%*2")
+direct("LIST")
 direct("MODE 7")
+print(canvas.size())
+direct("WAIT")
 print(canvas.size())
